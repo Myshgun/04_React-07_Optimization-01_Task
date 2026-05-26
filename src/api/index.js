@@ -1,41 +1,24 @@
-export const fetchCharacters = async () => {
-	await new Promise((resolve) => setTimeout(resolve, 1000));
-	const characters = await import("../data/characters.json");
+const API_BASE = "https://rickandmortyapi.com/api";
 
-	return characters.default;
-};
+async function fetchJSON(url) {
+	const res = await fetch(url);
+	if (!res.ok) {
+		throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+	}
+	return res.json();
+}
 
-export const getCharacter = async (id) => {
-	await new Promise((resolve) => setTimeout(resolve, 1000));
-	const characters = await import("../data/characters.json");
+export const fetchCharacters = (page = 1) =>
+	fetchJSON(`${API_BASE}/character?page=${page}`);
 
-	return characters.default[id - 1];
-};
+export const getCharacter = (id) => fetchJSON(`${API_BASE}/character/${id}`);
 
-export const fetchEpisodes = async () => {
-	await new Promise((resolve) => setTimeout(resolve, 1000));
-	const episodes = await import("../data/episode.json");
+export const fetchLocations = (page = 1) =>
+	fetchJSON(`${API_BASE}/location?page=${page}`);
 
-	return episodes.default;
-};
+export const getLocation = (id) => fetchJSON(`${API_BASE}/location/${id}`);
 
-export const getEpisode = async (id) => {
-	await new Promise((resolve) => setTimeout(resolve, 1000));
-	const episodes = await import("../data/episode.json");
+export const fetchEpisodes = (page = 1) =>
+	fetchJSON(`${API_BASE}/episode?page=${page}`);
 
-	return episodes.default[id - 1];
-};
-
-export const fetchLocations = async () => {
-	await new Promise((resolve) => setTimeout(resolve, 1000));
-	const locations = await import("../data/location.json");
-
-	return locations.default;
-};
-
-export const getLocation = async (id) => {
-	await new Promise((resolve) => setTimeout(resolve, 1000));
-	const locations = await import("../data/location.json");
-
-	return locations.default[id - 1];
-};
+export const getEpisode = (id) => fetchJSON(`${API_BASE}/episode/${id}`);

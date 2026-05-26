@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router";
+import { ErrorBoundary } from "../components";
 
 const ExtendedLink = ({ to, children }) => (
 	<NavLink
@@ -30,7 +32,11 @@ export const Home = () => {
 					<ExtendedLink to="episodes">Эпизоды</ExtendedLink>
 				</li>
 			</ul>
-			<Outlet />
+			<ErrorBoundary>
+				<Suspense fallback={<p>Загрузка страницы...</p>}>
+					<Outlet />
+				</Suspense>
+			</ErrorBoundary>
 		</>
 	);
 };

@@ -1,32 +1,29 @@
-# Rick and Morty Universe — React Router приложение с авторизацией
+# Rick and Morty Universe — React приложение с оптимизациями
 
-Интерактивное веб-приложение по вселенной Рика и Морти с системой авторизации, демонстрирующее продвинутые возможности React Router v6.
+Интерактивное веб-приложение по вселенной Рика и Морти с системой авторизации, ленивой загрузкой страниц, бесконечным скроллом и обработкой ошибок.
 
 ## 📖 О проекте
 
-Приложение позволяет исследовать вселенную Рика и Морти по трём категориям: персонажи, локации и эпизоды. Все страницы с данными защищены — доступ к ним возможен только после авторизации. Проект создан для демонстрации работы с React Router (навигация, loaders, вложенные маршруты, индикация загрузки, приватные маршруты, контекст авторизации).
+Приложение позволяет исследовать вселенную Рика и Морти по трём категориям: персонажи, локации и эпизоды. Все страницы с данными защищены — доступ к ним возможен только после авторизации. Проект демонстрирует работу с **React Router** (навигация, вложенные маршруты, loaders, приватные маршруты), **React.lazy + Suspense** для code-splitting, **Error Boundary** для graceful error handling, **Intersection Observer** для infinite scroll и **публичное REST API** Rick and Morty.
 
 ## 🚀 Установка и запуск
 
 ```bash
-# Клонировать репозиторий
-git clone https://github.com/ваш-юзернейм/rick-and-morty-router.git
-
-# Перейти в папку проекта
+git clone https://github.com/Myshgun/rick-and-morty-router.git
 cd rick-and-morty-router
-
-# Установить зависимости
 npm install
-
-# Запустить проект (Vite)
 npm run dev
 ```
 
 ## 🧩 Используемые технологии
 
-- **React** — библиотека для построения интерфейсов
-- **React Router v6** — навигация и маршрутизация
+- **React 19** — библиотека для построения интерфейсов
+- **React Router v7** — навигация и маршрутизация (data router)
+- **React.lazy / Suspense** — code-splitting и ленивая загрузка страниц
+- **Error Boundary** — классовый компонент для отлова ошибок в контенте
+- **Intersection Observer** — бесконечный скролл для списков
 - **Vite** — сборка и dev-сервер
+- **Rick and Morty API** — публичное REST API (`rickandmortyapi.com`)
 - **LocalStorage** — хранение состояния авторизации
 
 ## 📁 Структура проекта
@@ -35,37 +32,36 @@ npm run dev
 Task_01/
 ├── public/                      # Статические файлы
 ├── src/
-│   ├── api/                      # API запросы
-│   ├── data/                      # Локальные JSON-данные
-│   │   ├── characters.json
-│   │   ├── episode.json
-│   │   └── location.json
+│   ├── api/                      # HTTP-запросы к Rick and Morty API
+│   │   └── index.js
+│   ├── data/                      # Локальные JSON-данные (запасные)
 │   ├── components/                # Переиспользуемые компоненты
 │   │   ├── AuthStatus.jsx         # Статус авторизации
+│   │   ├── ErrorBoundary.jsx      # Отлов ошибок в контенте
 │   │   └── PrivateRoute.jsx       # Защита маршрутов
 │   ├── context/                   # React контексты
 │   │   └── AuthProvider.jsx       # Провайдер авторизации
-│   ├── loaders/                   # Загрузчики данных
-│   │   ├── HeroesLoader.js
+│   ├── loaders/                   # Загрузчики данных (детальные страницы)
 │   │   ├── HeroLoader.js
-│   │   ├── LocationsLoader.js
 │   │   ├── LocationLoader.js
-│   │   ├── EpisodesLoader.js
 │   │   └── EpisodeLoader.js
-│   ├── pages/                     # Компоненты страниц
-│   │   ├── Heroes.jsx
-│   │   ├── HeroPage.jsx
-│   │   ├── Locations.jsx
-│   │   ├── LocationPage.jsx
-│   │   ├── Episodes.jsx
-│   │   ├── EpisodePage.jsx
-│   │   ├── Home.jsx
-│   │   ├── Login.jsx
-│   │   └── NotFound.jsx
-│   ├── App.jsx                     # Главный компонент с навигацией
-│   ├── router.jsx                   # Конфигурация маршрутов
-│   ├── main.jsx                      # Точка входа
-│   └── index.css                      # Глобальные стили
+│   ├── pages/                     # Компоненты страниц (ленивая загрузка)
+│   │   ├── Heroes/
+│   │   │   ├── Heroes.jsx         # Список персонажей + infinite scroll
+│   │   │   └── HeroPage.jsx       # Детальная страница героя
+│   │   ├── Locations/
+│   │   │   ├── Locations.jsx      # Список локаций + infinite scroll
+│   │   │   └── LocationPage.jsx   # Детальная страница локации
+│   │   ├── Episodes/
+│   │   │   ├── Episodes.jsx       # Список эпизодов + infinite scroll
+│   │   │   └── EpisodePage.jsx    # Детальная страница эпизода
+│   │   ├── Home.jsx               # Главная с навигацией
+│   │   ├── Login.jsx              # Страница авторизации
+│   │   └── NotFound.jsx           # Страница 404 / error fallback
+│   ├── App.jsx                    # Корневой layout
+│   ├── router.jsx                 # Конфигурация маршрутов (ленивые импорты)
+│   ├── main.jsx                   # Точка входа
+│   └── index.css                  # Глобальные стили
 ├── index.html
 ├── vite.config.js
 └── README.md
@@ -108,189 +104,167 @@ Task_01/
 3. Если пользователь не авторизован — редирект на `/login` с сохранением текущего пути
 4. После успешного входа — редирект обратно на запрошенную страницу
 
-```jsx
-// Пример работы PrivateRoute
-export const PrivateRoute = ({ children }) => {
-	const auth = useAuth();
-	const location = useLocation();
-
-	if (!auth || auth.user === null) {
-		return (
-			<Navigate to="/login" state={{ from: location.pathname }} replace />
-		);
-	}
-
-	return children;
-};
-```
-
-### Компонент Login
-
-```jsx
-export const Login = () => {
-	const navigate = useNavigate();
-	const location = useLocation();
-	const auth = useAuth();
-
-	const from = location.state?.from || "/";
-
-	const handleSubmit = (event) => {
-		event.preventDefault();
-		const formData = new FormData(event.currentTarget);
-		const username = formData.get("username");
-
-		auth.signin(username, () => {
-			navigate(from, { replace: true });
-		});
-	};
-
-	return (
-		<form onSubmit={handleSubmit}>
-			<label>
-				Username: <input type="text" name="username" />
-			</label>
-			<button type="submit">Login</button>
-		</form>
-	);
-};
-```
-
-### Компонент AuthStatus
-
-Отображает статус авторизации и кнопки входа/выхода:
-
-- Для неавторизованных пользователей: "You are not logged in" + кнопка "Login"
-- Для авторизованных: "Welcome user {username}" + кнопка "Sign out"
-
 ## ⚙️ Особенности реализации
 
-### 1. Кастомный `ExtendedLink`
+### 1. Ленивая загрузка страниц (Lazy Loading)
 
-Обёртка над `NavLink`, которая подсвечивает активные ссылки красным цветом:
+Каждая страница загружается асинхронно через `React.lazy()`. Это позволяет разбить бандл приложения на отдельные чанки, которые загружаются только при переходе на соответствующий маршрут.
 
-```jsx
-const ExtendedLink = ({ to, children }) => (
-	<NavLink
-		style={({ isActive }) => (isActive ? { color: "red" } : {})}
-		to={to}
-	>
-		{children}
-	</NavLink>
+```js
+const Heroes = lazy(() =>
+	import("./pages/Heroes/Heroes").then((m) => ({ default: m.Heroes })),
+);
+const HeroPage = lazy(() =>
+	import("./pages/Heroes/HeroPage").then((m) => ({ default: m.HeroPage })),
 );
 ```
 
-### 2. Индикатор загрузки при смене разделов
+### 2. Suspense на трёх уровнях
 
-Приложение показывает глобальный спиннер только при переключении между разделами (heroes → locations → episodes), но не внутри одного раздела (например, при переходе к конкретному герою).
+`<Suspense>` размещён на каждом уровне вложенности, чтобы обеспечить плавную загрузку:
+
+- **App.jsx** — загрузка корневого макета (`Home`)
+- **Home.jsx** — загрузка страниц-списков (`Heroes`, `Locations`, `Episodes`)
+- **Каждая страница-список** — загрузка детальной страницы (`HeroPage`, `LocationPage`, `EpisodePage`)
 
 ```jsx
-const isChangingSection = () => {
-	if (navigation.state !== "loading" || !navigation.location) return false;
+// App.jsx
+<Suspense fallback={<Spinner />}>
+  <Outlet />
+</Suspense>
 
-	const currentPath = location.pathname;
-	const nextPath = navigation.location.pathname;
+// Home.jsx
+<ErrorBoundary>
+  <Suspense fallback={<p>Загрузка страницы...</p>}>
+    <Outlet />
+  </Suspense>
+</ErrorBoundary>
+```
 
-	const currentRoot = "/" + currentPath.split("/")[1];
-	const nextRoot = "/" + nextPath.split("/")[1];
+### 3. Error Boundary
 
-	return currentRoot !== nextRoot;
+Классовый компонент `ErrorBoundary` оборачивает только контент внутри `<Outlet>` в `Home.jsx`. При возникновении ошибки в любой странице-списке или детальной странице:
+
+- Навигация (меню, ссылки) остаётся полностью рабочей
+- Пользователь видит сообщение об ошибке и кнопку «Попробовать снова»
+- Кнопка сбрасывает состояние ошибки и позволяет перерендерить контент
+
+```jsx
+export class ErrorBoundary extends Component {
+	constructor(props) {
+		super(props);
+		this.state = { error: null };
+	}
+
+	static getDerivedStateFromError(error) {
+		return { error };
+	}
+
+	render() {
+		if (this.state.error) {
+			return (
+				<div>
+					<h2>Что-то пошло не так</h2>
+					<p>{this.state.error.message}</p>
+					<button onClick={() => this.setState({ error: null })}>
+						Попробовать снова
+					</button>
+				</div>
+			);
+		}
+		return this.props.children;
+	}
+}
+```
+
+### 4. Бесконечный скролл (Infinite Scroll)
+
+Списки персонажей, локаций и эпизодов используют `IntersectionObserver` для подгрузки следующих страниц по мере скролла.
+
+**Как это работает:**
+
+1. При монтировании загружается первая страница (`?page=1`)
+2. Внизу списка находится элемент-маяк (`sentinelRef`) высотой 1px
+3. Когда маяк становится видимым в окне браузера, срабатывает `IntersectionObserver`
+4. Загружается следующая страница, результаты добавляются к текущему списку
+5. Когда `data.info.next === null` — пагинация завершена, маяк перестаёт срабатывать
+
+```jsx
+useEffect(() => {
+	if (!sentinelRef.current) return;
+	const observer = new IntersectionObserver(
+		([entry]) => {
+			if (entry.isIntersecting && hasMore && !loading) {
+				setPage((prev) => prev + 1);
+			}
+		},
+		{ threshold: 0.1 },
+	);
+	observer.observe(sentinelRef.current);
+	return () => observer.disconnect();
+}, [hasMore, loading]);
+```
+
+### 5. Работа с API
+
+Все данные загружаются из публичного REST API **Rick and Morty** (`rickandmortyapi.com`):
+
+| Эндпоинт                | Описание                           |
+| ----------------------- | ---------------------------------- |
+| `GET /character?page=N` | Список персонажей (20 на страницу) |
+| `GET /character/:id`    | Детальная информация о персонаже   |
+| `GET /location?page=N`  | Список локаций                     |
+| `GET /location/:id`     | Детальная информация о локации     |
+| `GET /episode?page=N`   | Список эпизодов                    |
+| `GET /episode/:id`      | Детальная информация об эпизоде    |
+
+Страницы списков используют **клиентскую пагинацию** (fetch с параметром `page`), детальные страницы загружаются через **route loader** React Router с предзагрузкой данных до рендера компонента.
+
+### 6. Loaders для детальных страниц
+
+Детальные страницы используют `loader` из React Router для предзагрузки данных перед рендером компонента:
+
+```js
+export const heroLoader = async ({ params }) => {
+	return getCharacter(params.heroId);
 };
 ```
 
-### 3. Loaders для данных
+### 7. Кастомный `ExtendedLink`
 
-Каждая страница использует собственный loader для предзагрузки данных перед рендером. Данные загружаются из локальных JSON-файлов с искусственной задержкой (1 секунда).
+Обёртка над `NavLink`, подсвечивающая активные ссылки красным цветом.
 
-### 4. Вложенные маршруты
+## 🎯 Демонстрируемые концепции
 
-Детальные страницы вложены в родительские маршруты, что позволяет сохранять общую структуру навигации и использовать `Outlet` для рендера дочерних компонентов.
-
-## 🎯 Демонстрируемые концепции React Router
-
-✅ **`NavLink`** — для навигации с активным состоянием
-✅ **`Outlet`** — для рендера вложенных маршрутов
-✅ **`useNavigation`** — для отслеживания состояния загрузки
-✅ **`useLocation`** — для получения текущего пути и state
-✅ **`loader`** — для предзагрузки данных
-✅ **`Navigate`** — для программного редиректа
+✅ **React.lazy + Suspense** — code-splitting и ленивая загрузка
+✅ **Error Boundary** — отлов ошибок без потери навигации
+✅ **Intersection Observer** — бесконечный скролл
+✅ **NavLink** — для навигации с активным состоянием
+✅ **Outlet** — для рендера вложенных маршрутов
+✅ **useLoaderData** — для получения данных из route loaders
+✅ **loader** — для предзагрузки данных в route
+✅ **Navigate** — для программного редиректа
 ✅ **Вложенные маршруты** — для группировки страниц
 ✅ **Приватные маршруты** — защита контента от неавторизованных пользователей
 ✅ **Обработка 404** — маршрут для несуществующих страниц
-
-## 💡 Примеры использования
-
-### Конфигурация маршрутов с защитой
-
-```jsx
-export const router = createBrowserRouter([
-	{
-		path: "/",
-		element: <App />,
-		errorElement: <NotFound />,
-		children: [
-			{
-				index: true,
-				element: (
-					<PrivateRoute>
-						<Home />
-					</PrivateRoute>
-				),
-			},
-			{
-				path: "login",
-				element: <Login />,
-			},
-			{
-				element: (
-					<PrivateRoute>
-						<Home />
-					</PrivateRoute>
-				),
-				children: [
-					{
-						path: "heroes",
-						element: <Heroes />,
-						loader: heroesLoader,
-						children: [
-							{
-								path: ":heroId",
-								element: <HeroPage />,
-								loader: heroLoader,
-							},
-						],
-					},
-					// ... другие маршруты
-				],
-			},
-		],
-	},
-]);
-```
-
-### Использование AuthProvider
-
-```jsx
-// main.jsx
-createRoot(document.getElementById("root")).render(
-	<AuthProvider>
-		<RouterProvider router={router} />
-	</AuthProvider>,
-);
-```
 
 ## 📦 Зависимости
 
 ```json
 {
 	"dependencies": {
-		"react": "^18.2.0",
-		"react-dom": "^18.2.0",
-		"react-router": "^6.20.0",
-		"react-router-dom": "^6.20.0"
+		"react": "^19.2.4",
+		"react-dom": "^19.2.4",
+		"react-router": "^7.13.1"
 	},
 	"devDependencies": {
-		"@vitejs/plugin-react": "^4.0.0",
-		"vite": "^4.0.0"
+		"@vitejs/plugin-react": "^6.0.1",
+		"vite": "^8.0.1",
+		"eslint": "^9.39.4",
+		"globals": "^17.4.0",
+		"@eslint/js": "^9.39.4",
+		"eslint-plugin-react-hooks": "^7.0.1",
+		"eslint-plugin-react-refresh": "^0.5.2"
 	}
 }
 ```
